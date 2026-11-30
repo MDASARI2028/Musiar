@@ -49,3 +49,36 @@ def test_queue_saturation_returns_429(tmp_path: Path) -> None:
             data={"mode": "tab"},
         )
         assert resp.status_code == 429
+
+
+def test_orphaned_jobs_are_marked_failed_on_startup(tmp_path: Path) -> None:
+    from app.database.db import JobRecord, init_session_factory  # noqa: PLC0415
+
+    db_url = f"sqlite:///{tmp_path / 'test_orphan.db'}"
+    sf = init_session_factory(db_url)
+    with sf() as session:
+        session.add(
+            JobRecord(
+                job_id="orphan-1",
+                status="transcribing",
+                phase="extracting_vocal_melody",
+                progress=78,
+                mode="tab",
+                filename="old.mp3",
+                audio_key="uploads/orphan-1/old.mp3",
+                tuning_json="[40, 45, 50, 55, 59, 64]",
+                capo=0,
+            )
+        )
+        session.commit()
+
+    cfg = Settings(
+        local_storage_dir=str(tmp_path / "storage"),
+        database_url=db_url,
+        max_pending_jobs=1,
+    )
+    app = create_app(cfg)
+    with TestClient(app) as client:
+        job = client.get("/api/v1/jobs/orphan-1").json()
+        assert job["status"] == "failed"
+        assert job["error"]["code"] == "worker_restarted"

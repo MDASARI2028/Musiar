@@ -59,6 +59,23 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        if cfg.queue_backend == "in_process":
+            with session_factory() as session:
+                orphaned = (
+                    session.query(JobRecord)
+                    .filter(JobRecord.status.notin_([JobStatus.COMPLETED.value, JobStatus.FAILED.value]))
+                    .all()
+                )
+                for rec in orphaned:
+                    rec.status = JobStatus.FAILED.value
+                    rec.phase = "failed"
+                    rec.progress = 100
+                    rec.error_json = JobError(
+                        code="worker_restarted",
+                        message="Job interrupted by server restart.",
+                    ).model_dump_json()
+                if orphaned:
+                    session.commit()
         yield
 
     app = FastAPI(title=cfg.app_name, version="0.1.0", lifespan=lifespan)
