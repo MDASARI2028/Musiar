@@ -57,29 +57,29 @@ models:
 
   - id: basic_pitch
     source_url: https://github.com/spotify/basic-pitch
-    source_revision: "PINNED_COMMIT_OR_RELEASE"
-    artifact_url: "PINNED_MODEL_URL"
-    artifact_sha256: "REQUIRED"
+    source_revision: "basic-pitch==0.4.0"
+    artifact_url: "bundled://basic_pitch/saved_models/icassp_2022/nmp.onnx"
+    artifact_sha256: "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
     code_license: "Apache-2.0"
     weights_license: "Apache-2.0"
     training_data_provenance: "REVIEWED_SOURCE"
     commercial_inference: approved
     redistribution: review_required
     status: approved_candidate
-    notes: "Phase 1 candidate generator, not foreground role classifier"
+    notes: "Phase 1 ONNX candidate generator (230,444 bytes), not foreground role classifier"
 
   - id: fcpe
     source_url: https://github.com/CNChTu/FCPE
-    source_revision: "PINNED_COMMIT"
-    artifact_url: "EXACT_CHECKPOINT_URL"
-    artifact_sha256: "REQUIRED"
+    source_revision: "torchfcpe==0.0.4"
+    artifact_url: "bundled://torchfcpe/assets/fcpe_c_v001.pt"
+    artifact_sha256: "b9aeaeb673436eeda50ceafd632aa681aa63417e52eae4207503d180c9b10015"
     code_license: "MIT"
     weights_license: "unverified_until_asset_review"
     training_data_provenance: "DDSP-200K/model provenance review required"
     commercial_inference: unverified
     redistribution: unverified
     status: evaluation_only
-    notes: "Phase 1 CPU framewise F0 estimator; do not use built-in heuristic MIDI as final transcription"
+    notes: "Phase 1 CPU framewise F0 estimator (43,363,260 bytes); do not use built-in heuristic MIDI as final transcription"
 
   - id: rmvpe
     source_url: https://github.com/Dream-High/RMVPE

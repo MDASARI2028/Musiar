@@ -1,0 +1,16 @@
+model,excerpt,runtime_s,rtf,peak_rss_mb,rpa_50c,voiced_rate_on_rest,note_f1_100ms,pred_count
+torchcrepe_tiny,vocal_continuity_vibrato_gap,6.9912,2.913,394.53,0.9897,,,100
+torchcrepe_tiny,repeated_same_pitch_reattack,0.617,0.3085,394.53,1.0,,,81
+torchcrepe_tiny,vocal_plus_overlapping_guitar,0.5489,0.2495,396.22,0.9205,,,94
+torchcrepe_tiny,instrumental_lead_over_chords,0.3582,0.1628,400.74,0.9787,,,108
+torchcrepe_tiny,unpitched_speech_rest_abstention,0.452,0.2511,400.74,,0.011,,1
+fcpe,vocal_continuity_vibrato_gap,7.3898,3.0791,495.41,1.0,,,198
+fcpe,repeated_same_pitch_reattack,0.4894,0.2447,495.41,1.0,,,160
+fcpe,vocal_plus_overlapping_guitar,0.6951,0.3159,495.41,0.2768,,,188
+fcpe,instrumental_lead_over_chords,0.9506,0.4321,495.41,0.7021,,,220
+fcpe,unpitched_speech_rest_abstention,0.7034,0.3908,495.41,,0.0,,0
+basic_pitch_onnx,vocal_continuity_vibrato_gap,2.3993,0.9997,513.63,,,0.25,14
+basic_pitch_onnx,repeated_same_pitch_reattack,1.0271,0.5135,513.8,,,1.0,3
+basic_pitch_onnx,vocal_plus_overlapping_guitar,0.976,0.4436,513.85,,,0.6667,4
+basic_pitch_onnx,instrumental_lead_over_chords,1.6447,0.7476,513.87,,,0.4,12
+basic_pitch_onnx,unpitched_speech_rest_abstention,0.8042,0.4468,514.0,,,0.0,1

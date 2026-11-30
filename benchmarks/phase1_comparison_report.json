@@ -1,0 +1,169 @@
+{
+  "rows": [
+    {
+      "model": "torchcrepe_tiny",
+      "excerpt": "vocal_continuity_vibrato_gap",
+      "runtime_s": 6.9912,
+      "rtf": 2.913,
+      "peak_rss_mb": 394.53,
+      "rpa_50c": 0.9897,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 100
+    },
+    {
+      "model": "torchcrepe_tiny",
+      "excerpt": "repeated_same_pitch_reattack",
+      "runtime_s": 0.617,
+      "rtf": 0.3085,
+      "peak_rss_mb": 394.53,
+      "rpa_50c": 1.0,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 81
+    },
+    {
+      "model": "torchcrepe_tiny",
+      "excerpt": "vocal_plus_overlapping_guitar",
+      "runtime_s": 0.5489,
+      "rtf": 0.2495,
+      "peak_rss_mb": 396.22,
+      "rpa_50c": 0.9205,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 94
+    },
+    {
+      "model": "torchcrepe_tiny",
+      "excerpt": "instrumental_lead_over_chords",
+      "runtime_s": 0.3582,
+      "rtf": 0.1628,
+      "peak_rss_mb": 400.74,
+      "rpa_50c": 0.9787,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 108
+    },
+    {
+      "model": "torchcrepe_tiny",
+      "excerpt": "unpitched_speech_rest_abstention",
+      "runtime_s": 0.452,
+      "rtf": 0.2511,
+      "peak_rss_mb": 400.74,
+      "rpa_50c": null,
+      "voiced_rate_on_rest": 0.011,
+      "note_f1_100ms": null,
+      "pred_count": 1
+    },
+    {
+      "model": "fcpe",
+      "excerpt": "vocal_continuity_vibrato_gap",
+      "runtime_s": 7.3898,
+      "rtf": 3.0791,
+      "peak_rss_mb": 495.41,
+      "rpa_50c": 1.0,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 198
+    },
+    {
+      "model": "fcpe",
+      "excerpt": "repeated_same_pitch_reattack",
+      "runtime_s": 0.4894,
+      "rtf": 0.2447,
+      "peak_rss_mb": 495.41,
+      "rpa_50c": 1.0,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 160
+    },
+    {
+      "model": "fcpe",
+      "excerpt": "vocal_plus_overlapping_guitar",
+      "runtime_s": 0.6951,
+      "rtf": 0.3159,
+      "peak_rss_mb": 495.41,
+      "rpa_50c": 0.2768,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 188
+    },
+    {
+      "model": "fcpe",
+      "excerpt": "instrumental_lead_over_chords",
+      "runtime_s": 0.9506,
+      "rtf": 0.4321,
+      "peak_rss_mb": 495.41,
+      "rpa_50c": 0.7021,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": null,
+      "pred_count": 220
+    },
+    {
+      "model": "fcpe",
+      "excerpt": "unpitched_speech_rest_abstention",
+      "runtime_s": 0.7034,
+      "rtf": 0.3908,
+      "peak_rss_mb": 495.41,
+      "rpa_50c": null,
+      "voiced_rate_on_rest": 0.0,
+      "note_f1_100ms": null,
+      "pred_count": 0
+    },
+    {
+      "model": "basic_pitch_onnx",
+      "excerpt": "vocal_continuity_vibrato_gap",
+      "runtime_s": 2.3993,
+      "rtf": 0.9997,
+      "peak_rss_mb": 513.63,
+      "rpa_50c": null,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": 0.25,
+      "pred_count": 14
+    },
+    {
+      "model": "basic_pitch_onnx",
+      "excerpt": "repeated_same_pitch_reattack",
+      "runtime_s": 1.0271,
+      "rtf": 0.5135,
+      "peak_rss_mb": 513.8,
+      "rpa_50c": null,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": 1.0,
+      "pred_count": 3
+    },
+    {
+      "model": "basic_pitch_onnx",
+      "excerpt": "vocal_plus_overlapping_guitar",
+      "runtime_s": 0.976,
+      "rtf": 0.4436,
+      "peak_rss_mb": 513.85,
+      "rpa_50c": null,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": 0.6667,
+      "pred_count": 4
+    },
+    {
+      "model": "basic_pitch_onnx",
+      "excerpt": "instrumental_lead_over_chords",
+      "runtime_s": 1.6447,
+      "rtf": 0.7476,
+      "peak_rss_mb": 513.87,
+      "rpa_50c": null,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": 0.4,
+      "pred_count": 12
+    },
+    {
+      "model": "basic_pitch_onnx",
+      "excerpt": "unpitched_speech_rest_abstention",
+      "runtime_s": 0.8042,
+      "rtf": 0.4468,
+      "peak_rss_mb": 514.0,
+      "rpa_50c": null,
+      "voiced_rate_on_rest": null,
+      "note_f1_100ms": 0.0,
+      "pred_count": 1
+    }
+  ]
+}
