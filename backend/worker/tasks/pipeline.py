@@ -226,17 +226,27 @@ def process_analysis_job(
                         )
                         vocal_activity = [
                             VocalActivitySegment(
+                                id=f"v2_seg_{idx + 1}",
                                 start_s=iv.start_s,
                                 end_s=iv.end_s,
-                                segment_type=(
-                                    "vocal_led"
+                                label=(
+                                    "singing_lead"
                                     if iv.state in (RoutingState.LEAD_SINGING, RoutingState.MELODIC_VOCAL)
-                                    else ("spoken_or_rap" if iv.state == RoutingState.SPOKEN_OR_RAP else "instrumental_led")
+                                    else (
+                                        "spoken_or_rap"
+                                        if iv.state == RoutingState.SPOKEN_OR_RAP
+                                        else ("uncertain" if iv.state == RoutingState.UNKNOWN else "instrumental")
+                                    )
                                 ),
                                 confidence=iv.confidence,
-                                is_singing=iv.state in (RoutingState.LEAD_SINGING, RoutingState.MELODIC_VOCAL),
+                                singing_prob=(
+                                    iv.confidence
+                                    if iv.state in (RoutingState.LEAD_SINGING, RoutingState.MELODIC_VOCAL)
+                                    else 0.0
+                                ),
+                                source="routing_state_machine",
                             )
-                            for iv in intervals
+                            for idx, iv in enumerate(intervals)
                         ]
                     inst_leads = [n for n in source_notes if n.source != "vocal"]
                     inst_fills = []
