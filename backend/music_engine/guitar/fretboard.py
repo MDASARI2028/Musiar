@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
+
 from music_engine.schemas.contracts import ArrangementEvent, SourceNoteEvent
 
 
@@ -114,6 +116,74 @@ def map_notes_to_fretboard_baseline(
     return arranged
 
 
+@dataclass(frozen=True)
+class PlayabilityWarning:
+    """Explicit warning for string/fret mismatch, unplayable stretch, or octave realisation."""
+
+    source_note_id: str
+    code: str
+    message: str
+
+
+def validate_tab_realisation(
+    arrangement: list[ArrangementEvent],
+    source_notes: list[SourceNoteEvent],
+    tuning: list[int] | None = None,
+    capo: int = 0,
+    max_fret: int = 19,
+) -> list[PlayabilityWarning]:
+    """Verify standard/custom tuning string-fret-pitch consistency and flag playability limits."""
+    active_tuning = tuning or list(STANDARD_TUNING)
+    src_by_id = {n.id: n for n in source_notes}
+    warnings: list[PlayabilityWarning] = []
+
+    for idx, ev in enumerate(arrangement):
+        open_pitch = active_tuning[6 - ev.string]
+        expected_midi = open_pitch + ev.absolute_fret
+        if expected_midi != ev.pitch_midi:
+            warnings.append(
+                PlayabilityWarning(
+                    ev.source_note_id,
+                    "pitch_fret_mismatch",
+                    f"String {ev.string} fret {ev.absolute_fret} yields MIDI {expected_midi}, expected {ev.pitch_midi}.",
+                )
+            )
+        if ev.absolute_fret - capo != ev.fret_relative_to_capo or ev.fret_relative_to_capo < 0 or ev.fret_relative_to_capo > max_fret:
+            warnings.append(
+                PlayabilityWarning(
+                    ev.source_note_id,
+                    "unavailable_fret",
+                    f"Fret relative to capo ({ev.fret_relative_to_capo}) is outside playable range [0, {max_fret}].",
+                )
+            )
+        src = src_by_id.get(ev.source_note_id)
+        if src is not None and (ev.octave_shift != 0 or int(round(src.pitch_midi)) != ev.pitch_midi):
+            warnings.append(
+                PlayabilityWarning(
+                    ev.source_note_id,
+                    "octave_realisation",
+                    f"Source MIDI {src.pitch_midi:.1f} realised at octave_shift={ev.octave_shift} (MIDI {ev.pitch_midi}).",
+                )
+            )
+        if idx > 0:
+            prev = arrangement[idx - 1]
+            gap_s = max(0.0, ev.onset_s - prev.offset_s)
+            if (
+                prev.fret_relative_to_capo > 0
+                and ev.fret_relative_to_capo > 0
+                and abs(ev.fret_relative_to_capo - prev.fret_relative_to_capo) > 5
+                and gap_s < 0.20
+            ):
+                warnings.append(
+                    PlayabilityWarning(
+                        ev.source_note_id,
+                        "unplayable_stretch",
+                        f"Rapid fret jump {prev.fret_relative_to_capo}->{ev.fret_relative_to_capo} in {gap_s*1000:.0f} ms.",
+                    )
+                )
+    return warnings
+
+
 def _ergonomic_transition_cost(
     prev: FretCandidate,
     curr: FretCandidate,
@@ -220,10 +290,24 @@ def map_notes_to_fretboard_dp(
             gap_s = max(0.0, note.onset_s - prev_arr.offset_s)
             fret_delta = best.fret_relative_to_capo - prev_arr.fret_relative_to_capo
             if prev_arr.string == best.string and gap_s <= 0.12 and 1 <= abs(fret_delta) <= 5:
-                # Conservative legato slide suggestion when continuous pitch transition is close
-                technique = "slide_up" if fret_delta > 0 else "slide_down"
+                if (
+                    len(note.pitch_curve) >= 2
+                    and gap_s <= 0.04
+                    and 1 <= abs(fret_delta) <= 3
+                    and prev_arr.fret_relative_to_capo > 0
+                    and best.fret_relative_to_capo > 0
+                ):
+                    technique = "hammer_on" if fret_delta > 0 else "pull_off"
+                else:
+                    technique = "slide_up" if fret_delta > 0 else "slide_down"
             elif gap_s >= 0.25:
                 technique = "cut"
+
+        # Evidence-based vibrato hint when pitch_curve shows sustained oscillation (>= 0.18 st std, >= 0.25s)
+        if technique is None and len(note.pitch_curve) >= 8 and (note.offset_s - note.onset_s) >= 0.25:
+            curve_pitches = np.array([pt.pitch_midi for pt in note.pitch_curve], dtype=np.float32)
+            if float(np.std(curve_pitches)) >= 0.18:
+                technique = "vibrato"
 
         arranged.append(
             ArrangementEvent(
@@ -243,4 +327,72 @@ def map_notes_to_fretboard_dp(
         )
 
     return arranged
+
+
+@dataclass(frozen=True)
+class PlayabilityWarning:
+    """Explicit warning for string/fret mismatch, unplayable stretch, or octave realisation."""
+
+    source_note_id: str
+    code: str
+    message: str
+
+
+def validate_tab_realisation(
+    arrangement: list[ArrangementEvent],
+    source_notes: list[SourceNoteEvent],
+    tuning: list[int] | None = None,
+    capo: int = 0,
+    max_fret: int = 19,
+) -> list[PlayabilityWarning]:
+    """Verify standard/custom tuning string-fret-pitch consistency and flag playability limits."""
+    active_tuning = tuning or list(STANDARD_TUNING)
+    src_by_id = {n.id: n for n in source_notes}
+    warnings: list[PlayabilityWarning] = []
+
+    for idx, ev in enumerate(arrangement):
+        open_pitch = active_tuning[6 - ev.string]
+        expected_midi = open_pitch + ev.absolute_fret
+        if expected_midi != ev.pitch_midi:
+            warnings.append(
+                PlayabilityWarning(
+                    ev.source_note_id,
+                    "pitch_fret_mismatch",
+                    f"String {ev.string} fret {ev.absolute_fret} yields MIDI {expected_midi}, expected {ev.pitch_midi}.",
+                )
+            )
+        if ev.absolute_fret - capo != ev.fret_relative_to_capo or ev.fret_relative_to_capo < 0 or ev.fret_relative_to_capo > max_fret:
+            warnings.append(
+                PlayabilityWarning(
+                    ev.source_note_id,
+                    "unavailable_fret",
+                    f"Fret relative to capo ({ev.fret_relative_to_capo}) is outside playable range [0, {max_fret}].",
+                )
+            )
+        src = src_by_id.get(ev.source_note_id)
+        if src is not None and (ev.octave_shift != 0 or int(round(src.pitch_midi)) != ev.pitch_midi):
+            warnings.append(
+                PlayabilityWarning(
+                    ev.source_note_id,
+                    "octave_realisation",
+                    f"Source MIDI {src.pitch_midi:.1f} realised at octave_shift={ev.octave_shift} (MIDI {ev.pitch_midi}).",
+                )
+            )
+        if idx > 0:
+            prev = arrangement[idx - 1]
+            gap_s = max(0.0, ev.onset_s - prev.offset_s)
+            if (
+                prev.fret_relative_to_capo > 0
+                and ev.fret_relative_to_capo > 0
+                and abs(ev.fret_relative_to_capo - prev.fret_relative_to_capo) > 5
+                and gap_s < 0.20
+            ):
+                warnings.append(
+                    PlayabilityWarning(
+                        ev.source_note_id,
+                        "unplayable_stretch",
+                        f"Rapid fret jump {prev.fret_relative_to_capo}->{ev.fret_relative_to_capo} in {gap_s*1000:.0f} ms.",
+                    )
+                )
+    return warnings
 
