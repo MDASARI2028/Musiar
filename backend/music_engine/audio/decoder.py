@@ -69,7 +69,10 @@ def inspect_audio_with_ffprobe(file_path: Path) -> dict:
         "json",
         str(file_path),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=30)
+    except subprocess.TimeoutExpired as exc:
+        raise AudioValidationError("ffprobe timed out inspecting audio file") from exc
     if proc.returncode != 0:
         raise AudioValidationError(f"ffprobe failed to inspect file: {proc.stderr.strip()}")
 
@@ -142,7 +145,10 @@ def decode_audio_file(
             "pcm_f32le",
             str(tmp_wav),
         ]
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=120)
+        except subprocess.TimeoutExpired as exc:
+            raise AudioValidationError("FFmpeg decode timed out") from exc
         if proc.returncode != 0:
             raise AudioValidationError(f"FFmpeg decode failed: {proc.stderr.strip()}")
 

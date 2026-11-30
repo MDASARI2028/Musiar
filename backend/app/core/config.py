@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     local_storage_dir: str = "./data/storage"
     database_url: str = "sqlite:///./data/musiar.db"
     queue_backend: str = "in_process"
+    max_pending_jobs: int = 8
     redis_url: str = "redis://localhost:6379/0"
 
     compute_device: str = "cpu"

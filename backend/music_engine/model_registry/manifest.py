@@ -58,6 +58,35 @@ def assert_model_allowed(
     return entry
 
 
+def verify_checkpoint_sha256(
+    file_path: Path,
+    model_id: str,
+    *,
+    registry_path: Path | None = None,
+) -> bool:
+    """Verify a local checkpoint's SHA-256 matches the pinned hash in the model registry."""
+    import hashlib  # noqa: PLC0415
+
+    path = registry_path or DEFAULT_REGISTRY_PATH
+    entries = load_manifest(path)
+    entry = next((item for item in entries if str(item.get("id")) == model_id), None)
+    if entry is None:
+        raise ModelLicenseGateError(f"Model '{model_id}' is not registered in {path}")
+    expected = str(entry.get("artifact_sha256", "")).strip().lower()
+    if not expected or expected in {"required", "n/a"}:
+        raise ModelLicenseGateError(f"Model '{model_id}' does not have a pinned artifact_sha256 in {path}")
+    if not file_path.exists() or not file_path.is_file():
+        raise FileNotFoundError(f"Checkpoint not found: {file_path}")
+    h = hashlib.sha256()
+    with file_path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    actual = h.hexdigest().lower()
+    if actual != expected:
+        raise ModelLicenseGateError(f"SHA-256 mismatch for '{model_id}': expected {expected}, got {actual}")
+    return True
+
+
 def build_capabilities(
     manifest_path: Path,
     compute_device: str,

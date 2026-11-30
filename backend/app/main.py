@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -28,6 +29,14 @@ from music_engine.schemas.contracts import (
     JobStatus,
 )
 from worker.tasks.pipeline import process_analysis_job
+
+_WORKER_SERIAL_LOCK = threading.Lock()
+
+
+def _run_serialized_job(job_id: str, session_factory, storage, cfg) -> None:
+    """Bounded one-worker execution lock so heavy models never run concurrently on 16 GB RAM."""
+    with _WORKER_SERIAL_LOCK:
+        process_analysis_job(job_id, session_factory, storage, cfg)
 
 
 class ChordCorrectionPayload(BaseModel):
@@ -129,6 +138,16 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
         storage.save_bytes(audio_key, raw_bytes)
 
         with session_factory() as session:
+            active_count = (
+                session.query(JobRecord)
+                .filter(JobRecord.status.notin_([JobStatus.COMPLETED.value, JobStatus.FAILED.value]))
+                .count()
+            )
+            if active_count >= cfg.max_pending_jobs:
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Worker queue is full ({active_count}/{cfg.max_pending_jobs} active jobs). Retry shortly.",
+                )
             record = JobRecord(
                 job_id=job_id,
                 status=JobStatus.QUEUED.value,
@@ -150,7 +169,7 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
 
             run_analysis_job_task.delay(job_id)
         else:
-            background_tasks.add_task(process_analysis_job, job_id, session_factory, storage, cfg)
+            background_tasks.add_task(_run_serialized_job, job_id, session_factory, storage, cfg)
         return job
 
     @app.get("/api/v1/jobs", response_model=list[Job])
