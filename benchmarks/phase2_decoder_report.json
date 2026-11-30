@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "excerpt": "vocal_continuity_vibrato_gap",
+      "ref_notes": 2,
+      "pred_notes": 3,
+      "phrases": 1,
+      "f1_100ms": 0.8,
+      "false_notes": 1,
+      "runtime_s": 13.0674,
+      "rtf": 5.4448,
+      "peak_rss_mb": 529.79
+    },
+    {
+      "excerpt": "repeated_same_pitch_reattack",
+      "ref_notes": 3,
+      "pred_notes": 3,
+      "phrases": 1,
+      "f1_100ms": 1.0,
+      "false_notes": 0,
+      "runtime_s": 0.9695,
+      "rtf": 0.4848,
+      "peak_rss_mb": 530.91
+    },
+    {
+      "excerpt": "vocal_plus_overlapping_guitar",
+      "ref_notes": 2,
+      "pred_notes": 4,
+      "phrases": 1,
+      "f1_100ms": 0.6667,
+      "false_notes": 2,
+      "runtime_s": 1.01,
+      "rtf": 0.4591,
+      "peak_rss_mb": 530.91
+    },
+    {
+      "excerpt": "instrumental_lead_over_chords",
+      "ref_notes": 3,
+      "pred_notes": 6,
+      "phrases": 1,
+      "f1_100ms": 0.6667,
+      "false_notes": 3,
+      "runtime_s": 1.119,
+      "rtf": 0.5087,
+      "peak_rss_mb": 530.91
+    },
+    {
+      "excerpt": "unpitched_speech_rest_abstention",
+      "ref_notes": 0,
+      "pred_notes": 0,
+      "phrases": 0,
+      "f1_100ms": 1.0,
+      "false_notes": 0,
+      "runtime_s": 0.715,
+      "rtf": 0.3972,
+      "peak_rss_mb": 530.91
+    }
+  ]
+}
