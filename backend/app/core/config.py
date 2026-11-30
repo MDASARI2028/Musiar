@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,7 +29,10 @@ class Settings(BaseSettings):
 
     compute_device: str = "cpu"
     enable_source_separation: bool = True
-    use_event_decoder_v2: bool = False
+    use_event_decoder_v2: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("USE_EVENT_DECODER_V2", "MUSIAR_USE_EVENT_DECODER_V2"),
+    )
     models_manifest_path: str = "./models/manifest.yaml"
 
     @property

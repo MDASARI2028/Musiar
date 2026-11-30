@@ -30,7 +30,7 @@ class DecoderConfig:
     min_melisma_duration_s: float = 0.055
     min_isolated_duration_s: float = 0.080
     max_consonant_bridge_s: float = 0.095
-    reattack_onset_threshold: float = 0.55
+    reattack_onset_threshold: float = 0.68
     reattack_min_spacing_s: float = 0.085
     reverb_tail_rms_ratio: float = 0.18
     uncertainty_confidence_threshold: float = 0.45
@@ -246,7 +246,7 @@ def decode_melody_events(
                 recently_unvoiced = not bool(np.all(pitch_track.voiced[win_back : i + 1]))
                 local_min_rms = float(np.min(rms_norm[win_back : i + 1]))
                 local_peak_rms = float(np.max(rms_norm[seg_start : i + 1]))
-                has_env_dip = local_peak_rms > 1e-6 and (local_min_rms < 0.70 * local_peak_rms)
+                has_env_dip = local_peak_rms > 1e-6 and (local_min_rms < 0.50 * local_peak_rms)
                 is_local_peak = (
                     combined_onset[i] >= cfg.reattack_onset_threshold
                     and combined_onset[i] >= combined_onset[i - 1]

@@ -8,7 +8,7 @@ from enum import Enum
 import librosa
 import numpy as np
 
-from music_engine.melody.adapters import PitchTrack
+from music_engine.melody.adapters import NoteCandidateTrack, PitchTrack
 from music_engine.schemas.contracts import SourceNoteEvent
 
 
@@ -75,16 +75,30 @@ def classify_vocal_interval(
 
     voiced_f0 = f0_m[voiced_m & (f0_m > 0.0)]
     mean_conf = float(np.mean(conf_m[voiced_m])) if np.any(voiced_m) else 0.0
+    dt = float(np.median(np.diff(pitch_track.times_s))) if len(pitch_track.times_s) > 1 else 0.020
     if len(voiced_f0) >= 3:
         midi_v = 69.0 + 12.0 * np.log2(voiced_f0 / 440.0)
         # Rapid erratic pitch slope is characteristic of spoken speech/rap vs held singing vowels
         median_step = float(np.median(np.abs(np.diff(midi_v))))
+        # Longest sustained pitch plateau within +/-0.85 semitone
+        max_run = 1
+        cur_run = 1
+        for k in range(1, len(midi_v)):
+            if abs(midi_v[k] - midi_v[k - 1]) <= 0.85:
+                cur_run += 1
+                max_run = max(max_run, cur_run)
+            else:
+                cur_run = 1
+        max_plateau_s = max_run * dt
     else:
         median_step = 0.0
+        max_plateau_s = 0.0
 
-    # Ordinary speech/rap: high spectral flatness, low voiced fraction or erratic pitch, lower F0 confidence
-    if flatness > 0.22 and (voiced_frac < 0.45 or mean_conf < 0.45 or median_step > 1.2):
-        return RoutingState.SPOKEN_OR_RAP, round(1.0 - mean_conf * 0.5, 3), f"speech_cues(vf={voiced_frac:.2f},flat={flatness:.2f})"
+    # Ordinary speech/rap: high spectral flatness, low voiced fraction, or no sustained pitch plateau
+    if (flatness > 0.22 and (voiced_frac < 0.45 or mean_conf < 0.45 or median_step > 1.2)) or (
+        max_plateau_s < 0.10 and mean_conf < 0.72
+    ):
+        return RoutingState.SPOKEN_OR_RAP, round(1.0 - mean_conf * 0.5, 3), f"speech_cues(vf={voiced_frac:.2f},flat={flatness:.2f},plat={max_plateau_s:.2f})"
 
     if mean_conf >= 0.60 and voiced_frac >= 0.45 and median_step <= 0.85:
         return RoutingState.LEAD_SINGING, round(mean_conf, 3), "sustained_lead_singing"
@@ -129,6 +143,7 @@ def route_foreground_timeline(
     sample_rate: int,
     duration_s: float,
     window_s: float = 0.20,
+    candidate_track: NoteCandidateTrack | None = None,
 ) -> tuple[list[RoutingInterval], list[SourceNoteEvent]]:
     """Apply explicit RoutingState rules to select the primary foreground TAB events."""
     if duration_s <= 0.0:
@@ -143,6 +158,17 @@ def route_foreground_timeline(
         v_state, v_conf, v_reason = classify_vocal_interval(vocal_pitch_track, audio, sample_rate, ws, we)
         has_vocal_event = any(ev.offset_s > ws and ev.onset_s < we for ev in vocal_events)
         inst_in_win = [ev for ev in instrumental_events if ev.offset_s > ws and ev.onset_s < we]
+
+        # Polyphonic chord-strumming guard: >= 3 simultaneous distinct pitches with moderate vocal confidence
+        if candidate_track is not None and v_state in (RoutingState.LEAD_SINGING, RoutingState.MELODIC_VOCAL) and v_conf < 0.72:
+            sim_pitches = {
+                int(round(c.pitch_midi))
+                for c in candidate_track.candidates
+                if c.offset_s > ws and c.onset_s < we and c.confidence >= 0.35
+            }
+            if len(sim_pitches) >= 3:
+                v_state = RoutingState.UNKNOWN
+                v_reason = f"chordal_strum_density={len(sim_pitches)}"
 
         # Rule 1: Lead singing has strict priority over overlapping instruments
         if v_state in (RoutingState.LEAD_SINGING, RoutingState.MELODIC_VOCAL) and (has_vocal_event or v_conf >= 0.55):

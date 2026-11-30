@@ -8,6 +8,7 @@ from typing import Any
 
 import librosa
 import numpy as np
+from scipy.signal import butter, sosfiltfilt
 
 from music_engine.audio.timebase import CanonicalTimebase
 from music_engine.melody.adapters import PitchEstimator, PitchTrack, to_mono_float32
@@ -23,6 +24,26 @@ class LeadBackingSplit:
     sample_rate: int
     method: str
     side_energy_ratio: float
+
+
+def extract_harmonic_vocal_band(
+    audio: np.ndarray,
+    sample_rate: int,
+    low_hz: float = 160.0,
+    high_hz: float = 3800.0,
+) -> np.ndarray:
+    """Strip percussive drum/strum transients (HPSS) and sub-160Hz bass / >3.8kHz hiss."""
+    mono = to_mono_float32(audio)
+    if mono.size < 512 or sample_rate <= 0:
+        return mono
+    harm = librosa.effects.harmonic(mono, margin=2.0).astype(np.float32)
+    nyq = 0.5 * float(sample_rate)
+    lo = max(20.0, min(low_hz, nyq * 0.8)) / nyq
+    hi = max(lo + 0.02, min(high_hz, nyq * 0.95)) / nyq
+    if lo >= hi:
+        return harm
+    sos = butter(4, [lo, hi], btype="bandpass", output="sos")
+    return sosfiltfilt(sos, harm).astype(np.float32)
 
 
 class StereoLeadBackingSeparator:
@@ -188,8 +209,12 @@ class VocalBranchSelector:
         vocal_audio: np.ndarray,
         sample_rate: int,
         timebase: CanonicalTimebase,
+        *,
+        apply_harmonic_vocal_filter: bool = True,
     ) -> BranchSelectionResult:
         mono_raw = to_mono_float32(vocal_audio)
+        if apply_harmonic_vocal_filter and mono_raw.size >= 512:
+            mono_raw = extract_harmonic_vocal_band(mono_raw, sample_rate)
         raw_track = self.pitch_estimator.predict(
             mono_raw,
             sample_rate,
@@ -218,8 +243,11 @@ class VocalBranchSelector:
                 branch_scores=scores,
             )
 
+        lead_audio = split.lead_vocal
+        if apply_harmonic_vocal_filter and lead_audio.size >= 512:
+            lead_audio = extract_harmonic_vocal_band(lead_audio, sample_rate)
         lead_track = self.pitch_estimator.predict(
-            split.lead_vocal,
+            lead_audio,
             sample_rate,
             timebase,
             allow_research=self.allow_research,
@@ -231,7 +259,7 @@ class VocalBranchSelector:
             return BranchSelectionResult(
                 selected_branch="center_lead_vocal",
                 pitch_track=lead_track,
-                selected_audio=split.lead_vocal,
+                selected_audio=lead_audio,
                 branch_scores=scores,
             )
         return BranchSelectionResult(

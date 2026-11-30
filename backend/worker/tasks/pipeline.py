@@ -223,6 +223,7 @@ def process_analysis_job(
                             audio=mono,
                             sample_rate=decoded.sample_rate,
                             duration_s=decoded.metadata.duration_s,
+                            candidate_track=vocal_cands,
                         )
                         vocal_activity = [
                             VocalActivitySegment(
