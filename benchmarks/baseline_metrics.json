@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "id": "vocal_continuity_vibrato_gap",
+      "category": "vocal_continuity",
+      "vocal_model": "torchcrepe_tiny",
+      "audio_duration_s": 2.4,
+      "runtime_s": 11.0101,
+      "rtf": 4.5875,
+      "peak_rss_mb": 439.81,
+      "ref_notes": 2,
+      "pred_notes": 2,
+      "tab_events": 2
+    },
+    {
+      "id": "repeated_same_pitch_reattack",
+      "category": "note_boundaries",
+      "vocal_model": "torchcrepe_tiny",
+      "audio_duration_s": 2.0,
+      "runtime_s": 0.6865,
+      "rtf": 0.3432,
+      "peak_rss_mb": 452.25,
+      "ref_notes": 3,
+      "pred_notes": 3,
+      "tab_events": 3
+    },
+    {
+      "id": "vocal_plus_overlapping_guitar",
+      "category": "overlap",
+      "vocal_model": "torchcrepe_tiny",
+      "audio_duration_s": 2.2,
+      "runtime_s": 0.742,
+      "rtf": 0.3373,
+      "peak_rss_mb": 453.84,
+      "ref_notes": 2,
+      "pred_notes": 2,
+      "tab_events": 2
+    },
+    {
+      "id": "instrumental_lead_over_chords",
+      "category": "instrument_choice",
+      "vocal_model": "torchcrepe_tiny",
+      "audio_duration_s": 2.2,
+      "runtime_s": 0.8272,
+      "rtf": 0.376,
+      "peak_rss_mb": 462.96,
+      "ref_notes": 3,
+      "pred_notes": 4,
+      "tab_events": 4
+    },
+    {
+      "id": "unpitched_speech_rest_abstention",
+      "category": "speech",
+      "vocal_model": "torchcrepe_tiny",
+      "audio_duration_s": 1.8,
+      "runtime_s": 0.5946,
+      "rtf": 0.3303,
+      "peak_rss_mb": 467.02,
+      "ref_notes": 0,
+      "pred_notes": 0,
+      "tab_events": 0
+    }
+  ]
+}

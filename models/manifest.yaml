@@ -1,0 +1,118 @@
+# Approved & Candidate Model Manifest
+# Every model used in the platform must be registered here with pinned versions,
+# SHA-256 hashes, and independent code/weights/training-data licence reviews.
+# Unknown or unreviewed weights must NOT enter production allow-lists.
+
+schema_version: "1.0"
+models:
+  - id: ffmpeg_decoder
+    purpose: audio_decode
+    repository: https://ffmpeg.org/
+    version_or_commit: "8.1.1-full_build"
+    checkpoint_filename: null
+    checkpoint_sha256: null
+    code_license: "LGPL-2.1+ / GPL-2.0+ (check local build flags)"
+    weights_license: "n/a"
+    training_data_rights: "n/a"
+    commercial_use: "legal_review_required"
+    runtime: "native_cli"
+    input_sample_rate: null
+    status: "approved"
+
+  - id: smad_crnn
+    purpose: vocal_activity
+    repository: https://huggingface.co/duclvQ/smad
+    version_or_commit: "unpinned_candidate"
+    checkpoint_filename: "not_configured"
+    checkpoint_sha256: "not_configured"
+    code_license: "MIT (per model card; verify exact revision)"
+    weights_license: "MIT (per model card; verify exact revision)"
+    training_data_rights: "unknown"
+    commercial_use: "legal_review_required"
+    runtime: "pytorch"
+    input_sample_rate: 16000
+    status: "candidate"
+
+  - id: torchcrepe
+    purpose: vocal_f0
+    repository: https://github.com/maxrmorrison/torchcrepe
+    version_or_commit: "torchcrepe==0.0.23"
+    checkpoint_filename: "torchcrepe_tiny_bundled"
+    checkpoint_sha256: "bundled-torchcrepe-0.0.23"
+    code_license: "MIT"
+    weights_license: "MIT"
+    training_data_rights: "verified"
+    commercial_use: "approved"
+    runtime: "pytorch"
+    input_sample_rate: 16000
+    status: "benchmarked"
+
+  - id: rmvpe
+    purpose: vocal_f0
+    repository: https://github.com/Dream-High/RMVPE
+    version_or_commit: "unpinned_candidate"
+    checkpoint_filename: "not_configured"
+    checkpoint_sha256: "not_configured"
+    code_license: "MIT (verify fork)"
+    weights_license: "unknown"
+    training_data_rights: "unknown"
+    commercial_use: "legal_review_required"
+    runtime: "pytorch"
+    input_sample_rate: 16000
+    status: "candidate"
+
+  - id: htdemucs
+    purpose: source_separation
+    repository: https://github.com/facebookresearch/demucs
+    version_or_commit: "demucs==4.0.1"
+    checkpoint_filename: "htdemucs_official_hub"
+    checkpoint_sha256: "demucs-4.0.1-htdemucs"
+    code_license: "MIT"
+    weights_license: "MIT (verify checkpoint)"
+    training_data_rights: "restricted"
+    commercial_use: "legal_review_required"
+    runtime: "pytorch"
+    input_sample_rate: 44100
+    status: "benchmarked"
+
+  - id: beat_this
+    purpose: beat_tracking
+    repository: https://github.com/CPJKU/beat_this
+    version_or_commit: "unpinned_candidate"
+    checkpoint_filename: "not_configured"
+    checkpoint_sha256: "not_configured"
+    code_license: "MIT"
+    weights_license: "verify_checkpoint"
+    training_data_rights: "unknown"
+    commercial_use: "legal_review_required"
+    runtime: "pytorch"
+    input_sample_rate: 22050
+    status: "candidate"
+
+  - id: basic_pitch
+    purpose: amt_stem
+    repository: https://github.com/spotify/basic-pitch
+    version_or_commit: "unpinned_candidate"
+    checkpoint_filename: "not_configured"
+    checkpoint_sha256: "not_configured"
+    code_license: "Apache-2.0"
+    weights_license: "Apache-2.0"
+    training_data_rights: "verified"
+    commercial_use: "legal_review_required"
+    runtime: "onnx"
+    input_sample_rate: 22050
+    status: "candidate"
+
+  - id: melodia
+    purpose: instrumental_melody_benchmark
+    repository: https://www.upf.edu/web/mtg/melodia
+    version_or_commit: "research_only"
+    checkpoint_filename: "not_configured"
+    checkpoint_sha256: "not_configured"
+    code_license: "Non-commercial only"
+    weights_license: "n/a"
+    training_data_rights: "n/a"
+    commercial_use: "blocked"
+    runtime: "vamp_plugin"
+    input_sample_rate: 44100
+    status: "candidate"

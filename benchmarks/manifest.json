@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "description": "Musiar Phase 0 fixed, reproducible local benchmark manifest (zero-budget, no auto-download)",
+  "sample_rate": 44100,
+  "excerpts": [
+    {
+      "id": "vocal_continuity_vibrato_gap",
+      "category": "vocal_continuity",
+      "duration_s": 2.4,
+      "audio_relpath": "benchmarks/fixtures/vocal_continuity_vibrato_gap.wav",
+      "expected_routing": "lead_singing",
+      "reference_notes": [
+        {"onset_s": 0.10, "offset_s": 0.90, "midi_pitch": 64, "source": "vocal", "note": "Sustained E4 with 55ms consonant gap at 0.45s"},
+        {"onset_s": 1.00, "offset_s": 2.10, "midi_pitch": 67, "source": "vocal", "note": "G4 with vibrato +/-35 cents"}
+      ]
+    },
+    {
+      "id": "repeated_same_pitch_reattack",
+      "category": "note_boundaries",
+      "duration_s": 2.0,
+      "audio_relpath": "benchmarks/fixtures/repeated_same_pitch_reattack.wav",
+      "expected_routing": "lead_singing",
+      "reference_notes": [
+        {"onset_s": 0.15, "offset_s": 0.55, "midi_pitch": 69},
+        {"onset_s": 0.60, "offset_s": 1.05, "midi_pitch": 69},
+        {"onset_s": 1.10, "offset_s": 1.75, "midi_pitch": 72}
+      ]
+    },
+    {
+      "id": "vocal_plus_overlapping_guitar",
+      "category": "overlap",
+      "duration_s": 2.2,
+      "audio_relpath": "benchmarks/fixtures/vocal_plus_overlapping_guitar.wav",
+      "expected_routing": "lead_singing",
+      "reference_notes": [
+        {"onset_s": 0.15, "offset_s": 1.00, "midi_pitch": 64, "source": "vocal"},
+        {"onset_s": 1.05, "offset_s": 1.95, "midi_pitch": 66, "source": "vocal"}
+      ]
+    },
+    {
+      "id": "instrumental_lead_over_chords",
+      "category": "instrument_choice",
+      "duration_s": 2.2,
+      "audio_relpath": "benchmarks/fixtures/instrumental_lead_over_chords.wav",
+      "expected_routing": "instrumental_lead",
+      "reference_notes": [
+        {"onset_s": 0.10, "offset_s": 0.70, "midi_pitch": 64, "source": "instrumental_lead"},
+        {"onset_s": 0.75, "offset_s": 1.35, "midi_pitch": 67, "source": "instrumental_lead"},
+        {"onset_s": 1.40, "offset_s": 2.05, "midi_pitch": 69, "source": "instrumental_lead"}
+      ]
+    },
+    {
+      "id": "unpitched_speech_rest_abstention",
+      "category": "speech",
+      "duration_s": 1.8,
+      "audio_relpath": "benchmarks/fixtures/unpitched_speech_rest_abstention.wav",
+      "expected_routing": "rest",
+      "reference_notes": []
+    }
+  ]
+}

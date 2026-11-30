@@ -1,0 +1,682 @@
+{
+  "id": "instrumental_lead_over_chords",
+  "category": "instrument_choice",
+  "vocal_model": "torchcrepe_tiny",
+  "reference_note_count": 3,
+  "predicted_note_count": 4,
+  "tab_event_count": 4,
+  "source_notes": [
+    {
+      "id": "note-0001",
+      "onset_s": 0.12,
+      "offset_s": 0.72,
+      "onset_beat": null,
+      "offset_beat": null,
+      "pitch_midi": 64.13,
+      "pitch_curve": [
+        {
+          "time_s": 0.12,
+          "pitch_midi": 64.124,
+          "confidence": 0.87
+        },
+        {
+          "time_s": 0.14,
+          "pitch_midi": 64.129,
+          "confidence": 0.87
+        },
+        {
+          "time_s": 0.16,
+          "pitch_midi": 64.126,
+          "confidence": 0.87
+        },
+        {
+          "time_s": 0.18,
+          "pitch_midi": 64.127,
+          "confidence": 0.86
+        },
+        {
+          "time_s": 0.2,
+          "pitch_midi": 64.123,
+          "confidence": 0.87
+        },
+        {
+          "time_s": 0.22,
+          "pitch_midi": 64.13,
+          "confidence": 0.856
+        },
+        {
+          "time_s": 0.24,
+          "pitch_midi": 64.126,
+          "confidence": 0.871
+        },
+        {
+          "time_s": 0.26,
+          "pitch_midi": 64.126,
+          "confidence": 0.866
+        },
+        {
+          "time_s": 0.28,
+          "pitch_midi": 64.123,
+          "confidence": 0.871
+        },
+        {
+          "time_s": 0.3,
+          "pitch_midi": 64.13,
+          "confidence": 0.87
+        },
+        {
+          "time_s": 0.32,
+          "pitch_midi": 64.123,
+          "confidence": 0.873
+        },
+        {
+          "time_s": 0.34,
+          "pitch_midi": 64.122,
+          "confidence": 0.87
+        },
+        {
+          "time_s": 0.36,
+          "pitch_midi": 64.124,
+          "confidence": 0.872
+        },
+        {
+          "time_s": 0.38,
+          "pitch_midi": 64.127,
+          "confidence": 0.872
+        },
+        {
+          "time_s": 0.4,
+          "pitch_midi": 64.125,
+          "confidence": 0.886
+        },
+        {
+          "time_s": 0.42,
+          "pitch_midi": 64.125,
+          "confidence": 0.886
+        },
+        {
+          "time_s": 0.44,
+          "pitch_midi": 64.124,
+          "confidence": 0.874
+        },
+        {
+          "time_s": 0.46,
+          "pitch_midi": 64.126,
+          "confidence": 0.874
+        },
+        {
+          "time_s": 0.48,
+          "pitch_midi": 64.125,
+          "confidence": 0.871
+        },
+        {
+          "time_s": 0.5,
+          "pitch_midi": 64.128,
+          "confidence": 0.882
+        },
+        {
+          "time_s": 0.52,
+          "pitch_midi": 64.125,
+          "confidence": 0.871
+        },
+        {
+          "time_s": 0.54,
+          "pitch_midi": 64.126,
+          "confidence": 0.877
+        },
+        {
+          "time_s": 0.56,
+          "pitch_midi": 64.125,
+          "confidence": 0.872
+        },
+        {
+          "time_s": 0.58,
+          "pitch_midi": 64.127,
+          "confidence": 0.877
+        },
+        {
+          "time_s": 0.6,
+          "pitch_midi": 64.126,
+          "confidence": 0.872
+        },
+        {
+          "time_s": 0.62,
+          "pitch_midi": 64.124,
+          "confidence": 0.877
+        },
+        {
+          "time_s": 0.64,
+          "pitch_midi": 64.122,
+          "confidence": 0.875
+        },
+        {
+          "time_s": 0.66,
+          "pitch_midi": 64.122,
+          "confidence": 0.875
+        },
+        {
+          "time_s": 0.68,
+          "pitch_midi": 64.124,
+          "confidence": 0.859
+        },
+        {
+          "time_s": 0.7,
+          "pitch_midi": 64.124,
+          "confidence": 0.547
+        }
+      ],
+      "source": "lead_vocal",
+      "role": "vocal_melody",
+      "segment_type": "vocal_led",
+      "confidence": 0.8613,
+      "alternatives": [],
+      "provenance": [
+        {
+          "model_name": "torchcrepe",
+          "model_version": "0.0.23-full",
+          "checkpoint_sha256": null,
+          "library_version": "torchcrepe-0.0.23",
+          "inference_config": {
+            "hop_length": 320,
+            "sr": 16000,
+            "min_dur_s": 0.09
+          },
+          "input_source": "vocals_stem_or_mix",
+          "sample_rate_hz": 16000,
+          "raw_confidence": 0.8613,
+          "calibrated_confidence": 0.8613,
+          "alternatives": [],
+          "license_status": "approved_mit"
+        }
+      ]
+    },
+    {
+      "id": "note-0002",
+      "onset_s": 0.76,
+      "offset_s": 1.36,
+      "onset_beat": null,
+      "offset_beat": null,
+      "pitch_midi": 67.05,
+      "pitch_curve": [
+        {
+          "time_s": 0.76,
+          "pitch_midi": 67.049,
+          "confidence": 0.536
+        },
+        {
+          "time_s": 0.78,
+          "pitch_midi": 66.853,
+          "confidence": 0.576
+        },
+        {
+          "time_s": 0.8,
+          "pitch_midi": 67.046,
+          "confidence": 0.585
+        },
+        {
+          "time_s": 0.82,
+          "pitch_midi": 67.047,
+          "confidence": 0.605
+        },
+        {
+          "time_s": 0.84,
+          "pitch_midi": 67.047,
+          "confidence": 0.605
+        },
+        {
+          "time_s": 0.86,
+          "pitch_midi": 66.854,
+          "confidence": 0.605
+        },
+        {
+          "time_s": 0.88,
+          "pitch_midi": 67.046,
+          "confidence": 0.61
+        },
+        {
+          "time_s": 0.9,
+          "pitch_midi": 67.046,
+          "confidence": 0.61
+        },
+        {
+          "time_s": 0.92,
+          "pitch_midi": 67.048,
+          "confidence": 0.61
+        },
+        {
+          "time_s": 0.94,
+          "pitch_midi": 67.047,
+          "confidence": 0.61
+        },
+        {
+          "time_s": 0.96,
+          "pitch_midi": 66.853,
+          "confidence": 0.591
+        },
+        {
+          "time_s": 0.98,
+          "pitch_midi": 66.853,
+          "confidence": 0.598
+        },
+        {
+          "time_s": 1.0,
+          "pitch_midi": 67.046,
+          "confidence": 0.598
+        },
+        {
+          "time_s": 1.02,
+          "pitch_midi": 67.05,
+          "confidence": 0.598
+        },
+        {
+          "time_s": 1.04,
+          "pitch_midi": 67.046,
+          "confidence": 0.615
+        },
+        {
+          "time_s": 1.06,
+          "pitch_midi": 67.045,
+          "confidence": 0.598
+        },
+        {
+          "time_s": 1.08,
+          "pitch_midi": 67.045,
+          "confidence": 0.603
+        },
+        {
+          "time_s": 1.1,
+          "pitch_midi": 67.047,
+          "confidence": 0.603
+        },
+        {
+          "time_s": 1.12,
+          "pitch_midi": 67.047,
+          "confidence": 0.625
+        },
+        {
+          "time_s": 1.14,
+          "pitch_midi": 67.046,
+          "confidence": 0.637
+        },
+        {
+          "time_s": 1.16,
+          "pitch_midi": 67.047,
+          "confidence": 0.637
+        },
+        {
+          "time_s": 1.18,
+          "pitch_midi": 67.046,
+          "confidence": 0.637
+        },
+        {
+          "time_s": 1.2,
+          "pitch_midi": 67.047,
+          "confidence": 0.584
+        },
+        {
+          "time_s": 1.22,
+          "pitch_midi": 67.047,
+          "confidence": 0.602
+        },
+        {
+          "time_s": 1.24,
+          "pitch_midi": 67.047,
+          "confidence": 0.583
+        },
+        {
+          "time_s": 1.26,
+          "pitch_midi": 67.046,
+          "confidence": 0.573
+        },
+        {
+          "time_s": 1.28,
+          "pitch_midi": 67.049,
+          "confidence": 0.573
+        },
+        {
+          "time_s": 1.3,
+          "pitch_midi": 67.045,
+          "confidence": 0.576
+        },
+        {
+          "time_s": 1.32,
+          "pitch_midi": 67.047,
+          "confidence": 0.576
+        },
+        {
+          "time_s": 1.34,
+          "pitch_midi": 66.85,
+          "confidence": 0.502
+        }
+      ],
+      "source": "lead_vocal",
+      "role": "vocal_melody",
+      "segment_type": "vocal_led",
+      "confidence": 0.5954,
+      "alternatives": [],
+      "provenance": [
+        {
+          "model_name": "torchcrepe",
+          "model_version": "0.0.23-full",
+          "checkpoint_sha256": null,
+          "library_version": "torchcrepe-0.0.23",
+          "inference_config": {
+            "hop_length": 320,
+            "sr": 16000,
+            "min_dur_s": 0.09
+          },
+          "input_source": "vocals_stem_or_mix",
+          "sample_rate_hz": 16000,
+          "raw_confidence": 0.5954,
+          "calibrated_confidence": 0.5954,
+          "alternatives": [],
+          "license_status": "approved_mit"
+        }
+      ]
+    },
+    {
+      "id": "note-0003",
+      "onset_s": 1.4,
+      "offset_s": 2.06,
+      "onset_beat": null,
+      "offset_beat": null,
+      "pitch_midi": 69.09,
+      "pitch_curve": [
+        {
+          "time_s": 1.4,
+          "pitch_midi": 69.079,
+          "confidence": 0.626
+        },
+        {
+          "time_s": 1.42,
+          "pitch_midi": 69.093,
+          "confidence": 0.898
+        },
+        {
+          "time_s": 1.44,
+          "pitch_midi": 69.096,
+          "confidence": 0.909
+        },
+        {
+          "time_s": 1.46,
+          "pitch_midi": 69.096,
+          "confidence": 0.909
+        },
+        {
+          "time_s": 1.48,
+          "pitch_midi": 69.093,
+          "confidence": 0.909
+        },
+        {
+          "time_s": 1.5,
+          "pitch_midi": 69.094,
+          "confidence": 0.904
+        },
+        {
+          "time_s": 1.52,
+          "pitch_midi": 69.094,
+          "confidence": 0.904
+        },
+        {
+          "time_s": 1.54,
+          "pitch_midi": 69.097,
+          "confidence": 0.908
+        },
+        {
+          "time_s": 1.56,
+          "pitch_midi": 69.095,
+          "confidence": 0.908
+        },
+        {
+          "time_s": 1.58,
+          "pitch_midi": 69.092,
+          "confidence": 0.904
+        },
+        {
+          "time_s": 1.6,
+          "pitch_midi": 69.096,
+          "confidence": 0.894
+        },
+        {
+          "time_s": 1.62,
+          "pitch_midi": 69.093,
+          "confidence": 0.904
+        },
+        {
+          "time_s": 1.64,
+          "pitch_midi": 69.095,
+          "confidence": 0.907
+        },
+        {
+          "time_s": 1.66,
+          "pitch_midi": 69.095,
+          "confidence": 0.907
+        },
+        {
+          "time_s": 1.68,
+          "pitch_midi": 69.092,
+          "confidence": 0.902
+        },
+        {
+          "time_s": 1.7,
+          "pitch_midi": 69.095,
+          "confidence": 0.902
+        },
+        {
+          "time_s": 1.72,
+          "pitch_midi": 69.096,
+          "confidence": 0.902
+        },
+        {
+          "time_s": 1.74,
+          "pitch_midi": 69.093,
+          "confidence": 0.895
+        },
+        {
+          "time_s": 1.76,
+          "pitch_midi": 69.094,
+          "confidence": 0.895
+        },
+        {
+          "time_s": 1.78,
+          "pitch_midi": 69.096,
+          "confidence": 0.893
+        },
+        {
+          "time_s": 1.8,
+          "pitch_midi": 69.093,
+          "confidence": 0.901
+        },
+        {
+          "time_s": 1.82,
+          "pitch_midi": 69.095,
+          "confidence": 0.897
+        },
+        {
+          "time_s": 1.84,
+          "pitch_midi": 69.093,
+          "confidence": 0.897
+        },
+        {
+          "time_s": 1.86,
+          "pitch_midi": 69.094,
+          "confidence": 0.897
+        },
+        {
+          "time_s": 1.88,
+          "pitch_midi": 69.093,
+          "confidence": 0.902
+        },
+        {
+          "time_s": 1.9,
+          "pitch_midi": 69.096,
+          "confidence": 0.902
+        },
+        {
+          "time_s": 1.92,
+          "pitch_midi": 69.096,
+          "confidence": 0.903
+        },
+        {
+          "time_s": 1.94,
+          "pitch_midi": 69.093,
+          "confidence": 0.903
+        },
+        {
+          "time_s": 1.96,
+          "pitch_midi": 69.093,
+          "confidence": 0.905
+        },
+        {
+          "time_s": 1.98,
+          "pitch_midi": 69.094,
+          "confidence": 0.905
+        },
+        {
+          "time_s": 2.0,
+          "pitch_midi": 69.094,
+          "confidence": 0.905
+        },
+        {
+          "time_s": 2.02,
+          "pitch_midi": 69.095,
+          "confidence": 0.895
+        },
+        {
+          "time_s": 2.04,
+          "pitch_midi": 69.084,
+          "confidence": 0.825
+        }
+      ],
+      "source": "lead_vocal",
+      "role": "vocal_melody",
+      "segment_type": "vocal_led",
+      "confidence": 0.8914,
+      "alternatives": [],
+      "provenance": [
+        {
+          "model_name": "torchcrepe",
+          "model_version": "0.0.23-full",
+          "checkpoint_sha256": null,
+          "library_version": "torchcrepe-0.0.23",
+          "inference_config": {
+            "hop_length": 320,
+            "sr": 16000,
+            "min_dur_s": 0.09
+          },
+          "input_source": "vocals_stem_or_mix",
+          "sample_rate_hz": 16000,
+          "raw_confidence": 0.8914,
+          "calibrated_confidence": 0.8914,
+          "alternatives": [],
+          "license_status": "approved_mit"
+        }
+      ]
+    },
+    {
+      "id": "note-0004",
+      "onset_s": 2.08,
+      "offset_s": 2.2,
+      "onset_beat": null,
+      "offset_beat": null,
+      "pitch_midi": 55.05,
+      "pitch_curve": [
+        {
+          "time_s": 2.08,
+          "pitch_midi": 55.048,
+          "confidence": 0.627
+        },
+        {
+          "time_s": 2.1,
+          "pitch_midi": 55.051,
+          "confidence": 0.674
+        },
+        {
+          "time_s": 2.12,
+          "pitch_midi": 55.055,
+          "confidence": 0.674
+        },
+        {
+          "time_s": 2.14,
+          "pitch_midi": 55.053,
+          "confidence": 0.634
+        },
+        {
+          "time_s": 2.16,
+          "pitch_midi": 55.051,
+          "confidence": 0.634
+        },
+        {
+          "time_s": 2.18,
+          "pitch_midi": 55.042,
+          "confidence": 0.619
+        }
+      ],
+      "source": "lead_vocal",
+      "role": "vocal_melody",
+      "segment_type": "vocal_led",
+      "confidence": 0.6436,
+      "alternatives": [],
+      "provenance": [
+        {
+          "model_name": "torchcrepe",
+          "model_version": "0.0.23-full",
+          "checkpoint_sha256": null,
+          "library_version": "torchcrepe-0.0.23",
+          "inference_config": {
+            "hop_length": 320,
+            "sr": 16000,
+            "min_dur_s": 0.09
+          },
+          "input_source": "vocals_stem_or_mix",
+          "sample_rate_hz": 16000,
+          "raw_confidence": 0.6436,
+          "calibrated_confidence": 0.6436,
+          "alternatives": [],
+          "license_status": "approved_mit"
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "job_id": "baseline_instrumental_lead_over_chords",
+    "total_duration_s": 0.8272,
+    "audio_duration_s": 2.2,
+    "rtf": 0.376,
+    "rss_mb": 461.94,
+    "peak_rss_mb": 462.96,
+    "cpu_count": 16,
+    "stages": [
+      {
+        "stage": "decode",
+        "duration_s": 0.1463,
+        "rss_mb": 449.16,
+        "peak_rss_mb": 453.84
+      },
+      {
+        "stage": "features_and_beats",
+        "duration_s": 0.5081,
+        "rss_mb": 453.94,
+        "peak_rss_mb": 462.8
+      },
+      {
+        "stage": "vocal_baseline",
+        "duration_s": 0.1723,
+        "rss_mb": 461.94,
+        "peak_rss_mb": 462.96
+      },
+      {
+        "stage": "instrumental_baseline",
+        "duration_s": 0.0,
+        "rss_mb": 461.94,
+        "peak_rss_mb": 462.96
+      },
+      {
+        "stage": "merge_and_fretboard",
+        "duration_s": 0.0002,
+        "rss_mb": 461.94,
+        "peak_rss_mb": 462.96
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+dataset_id,source_url,license,commercial_training_allowed,approximate_size,download_status,notes
+annotated_vocalset,https://zenodo.org/records/7061507,CC BY 4.0,yes,subset_first,not_downloaded,"Vocal note onset/offset, F0 contour, transitions, MIDI pitch"
+vocalset,https://zenodo.org/records/1203819,CC BY 4.0,yes,subset_first,not_downloaded,"Clean solo singing voices across techniques"
+guitarset,https://zenodo.org/records/3371780,CC BY 4.0,yes,8.2 GB (start with small subset),not_downloaded,"Guitar pitch, string/fret, chord, beat, technique annotations"
+slakh2100,https://www.slakh.com/,CC BY 4.0,conditional_asset_check,large (subset only),not_downloaded,"Check source asset provenance and deduplicate known MIDI bugs"
+m4singer,https://github.com/M4Singer/M4Singer/blob/master/dataset_license.md,CC BY-NC-SA 4.0,no,n/a,excluded,"Non-commercial only; excluded from commercial training"
+gtsinger,https://huggingface.co/datasets/GTSinger/GTSinger/blob/main/dataset_license.md,CC BY-NC-SA 4.0,no,n/a,excluded,"Non-commercial only; excluded from commercial training"
+gaps,https://github.com/xavriley/gaps-guitar-dataset,CC BY-NC-SA 4.0,no,n/a,excluded,"Non-commercial only; excluded from commercial training"

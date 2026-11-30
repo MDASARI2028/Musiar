@@ -1,0 +1,173 @@
+# Musiar Phase 0 Machine-Readable Model & Licence Registry
+# Unknown or non-commercial checkpoints must NEVER be marked approved for commercial production.
+
+schema_version: "1.0"
+models:
+  - id: ffmpeg_decoder
+    source_url: https://ffmpeg.org/
+    source_revision: "8.1.1-full_build"
+    artifact_url: "local_system_binary"
+    artifact_sha256: "native_cli"
+    code_license: "LGPL-2.1+ / GPL-2.0+ (verify local build flags)"
+    weights_license: "n/a"
+    training_data_provenance: "n/a"
+    commercial_inference: legal_review_required
+    redistribution: prohibited_without_compliance_review
+    status: evaluation_only
+    notes: "Local CLI decoder; verify LGPL-only build before commercial packaging"
+
+  - id: torchcrepe_tiny
+    source_url: https://github.com/maxrmorrison/torchcrepe
+    source_revision: "torchcrepe==0.0.23"
+    artifact_url: "bundled://torchcrepe/assets/tiny.pth"
+    artifact_sha256: "d4993eea36ed1a0ad9ac549c740dae5265b049ce72004f00c2f59e01c0be8432"
+    code_license: "MIT"
+    weights_license: "MIT"
+    training_data_provenance: "MIR-1K/MDB-stem-synth/Bach10/etc. (CREPE paper)"
+    commercial_inference: approved
+    redistribution: approved_with_notice
+    status: approved_candidate
+    notes: "Current CPU vocal F0 baseline (1,962,363 bytes)"
+
+  - id: torchcrepe_full
+    source_url: https://github.com/maxrmorrison/torchcrepe
+    source_revision: "torchcrepe==0.0.23"
+    artifact_url: "bundled://torchcrepe/assets/full.pth"
+    artifact_sha256: "133225604dedd2e4005f8bbd1bd0a2ec073ba8b7a6cd31ff6d5edbbfa3539986"
+    code_license: "MIT"
+    weights_license: "MIT"
+    training_data_provenance: "MIR-1K/MDB-stem-synth/Bach10/etc. (CREPE paper)"
+    commercial_inference: approved
+    redistribution: approved_with_notice
+    status: approved_candidate
+    notes: "Full TorchCrepe checkpoint (88,991,291 bytes)"
+
+  - id: htdemucs
+    source_url: https://github.com/facebookresearch/demucs
+    source_revision: "demucs==4.0.1"
+    artifact_url: "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th"
+    artifact_sha256: "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4"
+    code_license: "MIT"
+    weights_license: "unverified_training_data_rights"
+    training_data_provenance: "MUSDB18-HQ + internal Meta non-commercial tracks"
+    commercial_inference: unverified
+    redistribution: prohibited
+    status: evaluation_only
+    notes: "Existing separation baseline (84,141,911 bytes); do not enable in commercial production without rights clearance"
+
+  - id: basic_pitch
+    source_url: https://github.com/spotify/basic-pitch
+    source_revision: "PINNED_COMMIT_OR_RELEASE"
+    artifact_url: "PINNED_MODEL_URL"
+    artifact_sha256: "REQUIRED"
+    code_license: "Apache-2.0"
+    weights_license: "Apache-2.0"
+    training_data_provenance: "REVIEWED_SOURCE"
+    commercial_inference: approved
+    redistribution: review_required
+    status: approved_candidate
+    notes: "Phase 1 candidate generator, not foreground role classifier"
+
+  - id: fcpe
+    source_url: https://github.com/CNChTu/FCPE
+    source_revision: "PINNED_COMMIT"
+    artifact_url: "EXACT_CHECKPOINT_URL"
+    artifact_sha256: "REQUIRED"
+    code_license: "MIT"
+    weights_license: "unverified_until_asset_review"
+    training_data_provenance: "DDSP-200K/model provenance review required"
+    commercial_inference: unverified
+    redistribution: unverified
+    status: evaluation_only
+    notes: "Phase 1 CPU framewise F0 estimator; do not use built-in heuristic MIDI as final transcription"
+
+  - id: rmvpe
+    source_url: https://github.com/Dream-High/RMVPE
+    source_revision: "unpinned_candidate"
+    artifact_url: "EXACT_CHECKPOINT_URL"
+    artifact_sha256: "REQUIRED"
+    code_license: "Apache-2.0"
+    weights_license: "unknown"
+    training_data_provenance: "unknown"
+    commercial_inference: unverified
+    redistribution: unverified
+    status: evaluation_only
+    notes: "Benchmark only until exact checkpoint provenance is verified"
+
+  - id: uvr_kara_2_onnx
+    source_url: https://huggingface.co/musetric/uvr-mdxnet-kara2-onnx
+    source_revision: "unpinned_candidate"
+    artifact_url: "EXACT_ONNX_URL"
+    artifact_sha256: "REQUIRED"
+    code_license: "MIT (inherited from UVR source)"
+    weights_license: "unverified_training_provenance"
+    training_data_provenance: "undocumented"
+    commercial_inference: unverified
+    redistribution: unverified
+    status: evaluation_only
+    notes: "Phase 3 lead/backing split candidate on isolated vocal stem only"
+
+  - id: kim_vocal_2_mel_band_roformer
+    source_url: https://huggingface.co/mlx-community/mel-roformer-kim-vocal-2-mlx
+    source_revision: "unpinned_candidate"
+    artifact_url: "EXACT_CHECKPOINT_URL"
+    artifact_sha256: "REQUIRED"
+    code_license: "MIT (post-2026-04-22 relicense claim)"
+    weights_license: "unverified_training_provenance"
+    training_data_provenance: "undocumented"
+    commercial_inference: unverified
+    redistribution: unverified
+    status: evaluation_only
+    notes: "Phase 3 conditional vocal separator benchmark only"
+
+  - id: rosvot
+    source_url: https://github.com/RickyL-2000/ROSVOT
+    source_revision: "unpinned_candidate"
+    artifact_url: "EXACT_CHECKPOINT_URL"
+    artifact_sha256: "REQUIRED"
+    code_license: "MIT"
+    weights_license: "CC BY-NC-SA 4.0 (trained on M4Singer)"
+    training_data_provenance: "M4Singer (CC BY-NC-SA 4.0)"
+    commercial_inference: prohibited
+    redistribution: prohibited
+    status: research_only
+    notes: "Excluded from commercial production"
+
+  - id: yourmt3_plus
+    source_url: https://github.com/mimbres/YourMT3
+    source_revision: "unpinned_candidate"
+    artifact_url: "https://huggingface.co/mimbres/YourMT3"
+    artifact_sha256: "REQUIRED"
+    code_license: "GPL-3.0"
+    weights_license: "Apache-2.0 (per HF repo)"
+    training_data_provenance: "requires_multi_dataset_audit"
+    commercial_inference: unverified
+    redistribution: gpl_incompatible_until_review
+    status: research_only
+    notes: "R&D benchmark only"
+
+  - id: mert_v1_330m
+    source_url: https://huggingface.co/m-a-p/MERT-v1-330M
+    source_revision: "unpinned"
+    artifact_url: "https://huggingface.co/m-a-p/MERT-v1-330M"
+    artifact_sha256: "n/a"
+    code_license: "MIT/Apache-2.0"
+    weights_license: "CC BY-NC 4.0"
+    training_data_provenance: "non-commercial"
+    commercial_inference: prohibited
+    redistribution: prohibited
+    status: excluded
+    notes: "Excluded from commercial product"
+
+  - id: muq
+    source_url: https://github.com/tencent-ailab/MuQ
+    source_revision: "unpinned"
+    artifact_url: "https://github.com/tencent-ailab/MuQ"
+    artifact_sha256: "n/a"
+    code_license: "MIT"
+    weights_license: "CC BY-NC 4.0"
+    training_data_provenance: "non-commercial"
+    commercial_inference: prohibited
+    redistribution: prohibited
+    status: excluded
+    notes: "Excluded from commercial product"

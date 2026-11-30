@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: musiar
+      POSTGRES_PASSWORD: musiar_dev_password
+      POSTGRES_DB: musiar
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://musiar:musiar_dev_password@postgres:5432/musiar
+      REDIS_URL: redis://redis:6379/0
+      QUEUE_BACKEND: celery
+      STORAGE_BACKEND: local
+      LOCAL_STORAGE_DIR: /data/storage
+      COMPUTE_DEVICE: cpu
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/storage:/data/storage
+      - ./models:/app/models:ro
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: celery -A worker.celery_app worker --loglevel=info
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://musiar:musiar_dev_password@postgres:5432/musiar
+      REDIS_URL: redis://redis:6379/0
+      QUEUE_BACKEND: celery
+      STORAGE_BACKEND: local
+      LOCAL_STORAGE_DIR: /data/storage
+      COMPUTE_DEVICE: cpu
+    volumes:
+      - ./data/storage:/data/storage
+      - ./models:/app/models:ro
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:

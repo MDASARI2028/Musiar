@@ -1,0 +1,23 @@
+# Python / Virtualenv
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+apps/web/node_modules/
+apps/web/dist/
+apps/web/*.tsbuildinfo
+
+# Local runtime data, DB, uploaded audio, stems & results
+data/
+*.db
+*.sqlite*
+
+# Environment & OS
+.env
+.DS_Store
+Thumbs.db

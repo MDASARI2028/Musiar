@@ -1,0 +1,6 @@
+id,category,vocal_model,audio_duration_s,runtime_s,rtf,peak_rss_mb,ref_notes,pred_notes,tab_events
+vocal_continuity_vibrato_gap,vocal_continuity,torchcrepe_tiny,2.4,11.0101,4.5875,439.81,2,2,2
+repeated_same_pitch_reattack,note_boundaries,torchcrepe_tiny,2.0,0.6865,0.3432,452.25,3,3,3
+vocal_plus_overlapping_guitar,overlap,torchcrepe_tiny,2.2,0.742,0.3373,453.84,2,2,2
+instrumental_lead_over_chords,instrument_choice,torchcrepe_tiny,2.2,0.8272,0.376,462.96,3,4,4
+unpitched_speech_rest_abstention,speech,torchcrepe_tiny,1.8,0.5946,0.3303,467.02,0,0,0

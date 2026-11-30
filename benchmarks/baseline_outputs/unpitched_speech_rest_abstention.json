@@ -1,0 +1,50 @@
+{
+  "id": "unpitched_speech_rest_abstention",
+  "category": "speech",
+  "vocal_model": "torchcrepe_tiny",
+  "reference_note_count": 0,
+  "predicted_note_count": 0,
+  "tab_event_count": 0,
+  "source_notes": [],
+  "metrics": {
+    "job_id": "baseline_unpitched_speech_rest_abstention",
+    "total_duration_s": 0.5946,
+    "audio_duration_s": 1.8,
+    "rtf": 0.3303,
+    "rss_mb": 466.02,
+    "peak_rss_mb": 467.02,
+    "cpu_count": 16,
+    "stages": [
+      {
+        "stage": "decode",
+        "duration_s": 0.1508,
+        "rss_mb": 461.96,
+        "peak_rss_mb": 462.96
+      },
+      {
+        "stage": "features_and_beats",
+        "duration_s": 0.2982,
+        "rss_mb": 461.97,
+        "peak_rss_mb": 466.85
+      },
+      {
+        "stage": "vocal_baseline",
+        "duration_s": 0.1413,
+        "rss_mb": 466.0,
+        "peak_rss_mb": 467.02
+      },
+      {
+        "stage": "instrumental_baseline",
+        "duration_s": 0.004,
+        "rss_mb": 466.02,
+        "peak_rss_mb": 467.02
+      },
+      {
+        "stage": "merge_and_fretboard",
+        "duration_s": 0.0001,
+        "rss_mb": 466.02,
+        "peak_rss_mb": 467.02
+      }
+    ]
+  }
+}
