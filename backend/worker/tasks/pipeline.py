@@ -12,6 +12,7 @@ from app.database.db import JobRecord
 from app.storage.local import LocalStorageBackend
 from music_engine.arrangement.adaptive_merge import merge_adaptive_melody_timeline
 from music_engine.arrangement.rhythm_align import align_notes_to_beat_grid
+from music_engine.arrangement.routing import RoutingState, route_foreground_timeline
 from music_engine.arrangement.strumming import recommend_strumming
 from music_engine.audio.decoder import AudioValidationError, decode_audio_file
 from music_engine.evaluation.observability import StageProfiler
@@ -19,8 +20,12 @@ from music_engine.features.extractor import extract_features
 from music_engine.guitar.fretboard import map_notes_to_fretboard_dp
 from music_engine.guitar.voicings import generate_voicings
 from music_engine.harmony.chords import apply_repeated_section_consistency, decode_chords
+from music_engine.melody.basic_pitch_adapter import BasicPitchCandidateEstimator
+from music_engine.melody.event_decoder import decode_melody_events
 from music_engine.melody.fills import select_confident_fills
 from music_engine.melody.instrumental import DSPSalienceInstrumentalBaseline
+from music_engine.melody.instrumental_ranker import rank_instrumental_lead
+from music_engine.melody.torchcrepe_adapter import TorchCrepePitchEstimator
 from music_engine.rendering.exporters import export_alphatex
 from music_engine.rhythm.analyzer import estimate_key_hypotheses, estimate_tempo_and_beats
 from music_engine.schemas.contracts import (
@@ -30,9 +35,11 @@ from music_engine.schemas.contracts import (
     JobError,
     JobStatus,
     TimelineMetadata,
+    VocalActivitySegment,
 )
 from music_engine.separation.separator import HTDemucsAdapter
 from music_engine.separation.stems_export import generate_and_save_stems
+from music_engine.separation.vocal_branch import VocalBranchSelector
 from music_engine.structure.segmenter import propose_sections
 from music_engine.vocal.activity import DSPVocalActivityBaseline, SMADCRNNAdapter
 from music_engine.vocal.melody import PYINVocalBaselineAdapter, RMVPEAdapter, TorchCrepeVocalAdapter
@@ -186,48 +193,97 @@ def process_analysis_job(
                     inst_audio = mono
                     inst_sr = decoded.sample_rate
 
-                crepe_extractor = TorchCrepeVocalAdapter()
-                if crepe_extractor.is_configured():
+                if settings.use_event_decoder_v2:
                     _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_vocal_melody", progress=78)
-                    with profiler.stage("vocal_melody", model="torchcrepe"):
-                        vocal_activity, vocal_notes = crepe_extractor.detect_activity_and_extract_notes(
+                    with profiler.stage("vocal_branch_and_decoder", model="torchcrepe_v2_decoder"):
+                        branch_res = VocalBranchSelector(TorchCrepePitchEstimator()).select_best_branch(
                             vocal_audio=vocal_audio,
                             sample_rate=vocal_sr,
-                            duration_s=decoded.metadata.duration_s,
-                            beats_s=beats_s,
-                            other_stem=separated.other if separated is not None else None,
-                            other_sr=separated.sample_rate if separated is not None else None,
+                            timebase=decoded.timebase,
                         )
-                    f0_model_used = "torchcrepe_full"
-                else:
-                    with profiler.stage("vocal_melody", model="pyin_baseline"):
-                        activity_detector = DSPVocalActivityBaseline()
-                        vocal_activity = activity_detector.detect(
-                            vocal_audio,
+                        bp_est = BasicPitchCandidateEstimator()
+                        vocal_cands = bp_est.predict_candidates(
+                            branch_res.selected_audio, vocal_sr, decoded.timebase, allow_research=False
+                        )
+                        vocal_notes, _ = decode_melody_events(
+                            branch_res.pitch_track,
+                            branch_res.selected_audio,
                             vocal_sr,
-                            decoded.metadata.duration_s,
-                            other_stem=separated.other if separated is not None else None,
-                            other_sr=separated.sample_rate if separated is not None else None,
+                            candidate_track=vocal_cands,
+                            source="vocal",
                         )
+                    _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_instrumental_melody", progress=85)
+                    with profiler.stage("instrumental_ranker", model="basic_pitch_cqt_dp"):
+                        inst_all = rank_instrumental_lead(inst_audio, inst_sr, decoded.timebase)
+                    with profiler.stage("routing_state_machine"):
+                        intervals, source_notes = route_foreground_timeline(
+                            vocal_pitch_track=branch_res.pitch_track,
+                            vocal_events=vocal_notes,
+                            instrumental_events=inst_all,
+                            audio=mono,
+                            sample_rate=decoded.sample_rate,
+                            duration_s=decoded.metadata.duration_s,
+                        )
+                        vocal_activity = [
+                            VocalActivitySegment(
+                                start_s=iv.start_s,
+                                end_s=iv.end_s,
+                                segment_type=(
+                                    "vocal_led"
+                                    if iv.state in (RoutingState.LEAD_SINGING, RoutingState.MELODIC_VOCAL)
+                                    else ("spoken_or_rap" if iv.state == RoutingState.SPOKEN_OR_RAP else "instrumental_led")
+                                ),
+                                confidence=iv.confidence,
+                                is_singing=iv.state in (RoutingState.LEAD_SINGING, RoutingState.MELODIC_VOCAL),
+                            )
+                            for iv in intervals
+                        ]
+                    inst_leads = [n for n in source_notes if n.source != "vocal"]
+                    inst_fills = []
+                    f0_model_used = f"v2_{branch_res.selected_branch}"
+                else:
+                    crepe_extractor = TorchCrepeVocalAdapter()
+                    if crepe_extractor.is_configured():
                         _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_vocal_melody", progress=78)
-                        vocal_notes = PYINVocalBaselineAdapter().extract_notes(vocal_audio, vocal_sr, vocal_activity, beats_s)
-                    f0_model_used = "pyin_vocal_baseline"
+                        with profiler.stage("vocal_melody", model="torchcrepe"):
+                            vocal_activity, vocal_notes = crepe_extractor.detect_activity_and_extract_notes(
+                                vocal_audio=vocal_audio,
+                                sample_rate=vocal_sr,
+                                duration_s=decoded.metadata.duration_s,
+                                beats_s=beats_s,
+                                other_stem=separated.other if separated is not None else None,
+                                other_sr=separated.sample_rate if separated is not None else None,
+                            )
+                        f0_model_used = "torchcrepe_full"
+                    else:
+                        with profiler.stage("vocal_melody", model="pyin_baseline"):
+                            activity_detector = DSPVocalActivityBaseline()
+                            vocal_activity = activity_detector.detect(
+                                vocal_audio,
+                                vocal_sr,
+                                decoded.metadata.duration_s,
+                                other_stem=separated.other if separated is not None else None,
+                                other_sr=separated.sample_rate if separated is not None else None,
+                            )
+                            _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_vocal_melody", progress=78)
+                            vocal_notes = PYINVocalBaselineAdapter().extract_notes(vocal_audio, vocal_sr, vocal_activity, beats_s)
+                        f0_model_used = "pyin_vocal_baseline"
 
-                _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_instrumental_melody", progress=85)
-                with profiler.stage("instrumental_melody"):
-                    inst_extractor = DSPSalienceInstrumentalBaseline()
-                    raw_inst_notes, ambiguous_seg_ids = inst_extractor.extract_lead(inst_audio, inst_sr, vocal_activity)
-                    inst_leads, inst_fills = select_confident_fills(vocal_activity, raw_inst_notes)
+                    _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_instrumental_melody", progress=85)
+                    with profiler.stage("instrumental_melody"):
+                        inst_extractor = DSPSalienceInstrumentalBaseline()
+                        raw_inst_notes, ambiguous_seg_ids = inst_extractor.extract_lead(inst_audio, inst_sr, vocal_activity)
+                        inst_leads, inst_fills = select_confident_fills(vocal_activity, raw_inst_notes)
 
-                with profiler.stage("adaptive_merge_and_align"):
-                    vocal_activity, source_notes = merge_adaptive_melody_timeline(
-                        vocal_activity=vocal_activity,
-                        vocal_notes=vocal_notes,
-                        instrumental_lead_notes=inst_leads,
-                        instrumental_fill_notes=inst_fills,
-                        ambiguous_segment_ids=ambiguous_seg_ids,
-                    )
-                    source_notes = align_notes_to_beat_grid(source_notes, beats_s)
+                    with profiler.stage("adaptive_merge_and_align"):
+                        vocal_activity, source_notes = merge_adaptive_melody_timeline(
+                            vocal_activity=vocal_activity,
+                            vocal_notes=vocal_notes,
+                            instrumental_lead_notes=inst_leads,
+                            instrumental_fill_notes=inst_fills,
+                            ambiguous_segment_ids=ambiguous_seg_ids,
+                        )
+                source_notes = align_notes_to_beat_grid(source_notes, beats_s)
 
                 with profiler.stage("save_stems"):
                     available_stems, _ = generate_and_save_stems(

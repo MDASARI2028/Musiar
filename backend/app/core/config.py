@@ -27,6 +27,7 @@ class Settings(BaseSettings):
 
     compute_device: str = "cpu"
     enable_source_separation: bool = True
+    use_event_decoder_v2: bool = False
     models_manifest_path: str = "./models/manifest.yaml"
 
     @property
