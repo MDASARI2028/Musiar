@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 from datetime import datetime, timezone
 
@@ -213,8 +214,10 @@ def process_analysis_job(
                             source="vocal",
                         )
                     _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_instrumental_melody", progress=85)
+                    gc.collect()
                     with profiler.stage("instrumental_ranker", model="basic_pitch_cqt_dp"):
                         inst_all = rank_instrumental_lead(inst_audio, inst_sr, decoded.timebase)
+                    gc.collect()
                     with profiler.stage("routing_state_machine"):
                         intervals, source_notes = route_foreground_timeline(
                             vocal_pitch_track=branch_res.pitch_track,

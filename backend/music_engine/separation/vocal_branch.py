@@ -31,19 +31,35 @@ def extract_harmonic_vocal_band(
     sample_rate: int,
     low_hz: float = 160.0,
     high_hz: float = 3800.0,
+    chunk_s: float = 30.0,
 ) -> np.ndarray:
-    """Strip percussive drum/strum transients (HPSS) and sub-160Hz bass / >3.8kHz hiss."""
+    """Strip percussive drum/strum transients (HPSS) and sub-160Hz bass / >3.8kHz hiss in bounded chunks."""
     mono = to_mono_float32(audio)
     if mono.size < 512 or sample_rate <= 0:
         return mono
-    harm = librosa.effects.harmonic(mono, margin=2.0).astype(np.float32)
+
     nyq = 0.5 * float(sample_rate)
     lo = max(20.0, min(low_hz, nyq * 0.8)) / nyq
     hi = max(lo + 0.02, min(high_hz, nyq * 0.95)) / nyq
-    if lo >= hi:
-        return harm
-    sos = butter(4, [lo, hi], btype="bandpass", output="sos")
-    return sosfiltfilt(sos, harm).astype(np.float32)
+    sos = butter(4, [lo, hi], btype="bandpass", output="sos") if lo < hi else None
+
+    chunk_len = max(2048, int(round(chunk_s * sample_rate)))
+    if mono.size <= chunk_len:
+        harm = librosa.effects.harmonic(mono, margin=2.0).astype(np.float32)
+        return sosfiltfilt(sos, harm).astype(np.float32) if sos is not None else harm
+
+    out = np.empty_like(mono, dtype=np.float32)
+    for start in range(0, mono.size, chunk_len):
+        end = min(mono.size, start + chunk_len)
+        seg = mono[start:end]
+        if seg.size < 512:
+            out[start:end] = seg
+            continue
+        harm = librosa.effects.harmonic(seg, margin=2.0).astype(np.float32)
+        if sos is not None and harm.size > 32:
+            harm = sosfiltfilt(sos, harm).astype(np.float32)
+        out[start:end] = harm
+    return out
 
 
 class StereoLeadBackingSeparator:
@@ -87,14 +103,21 @@ class StereoLeadBackingSeparator:
                 side_energy_ratio=round(side_ratio, 4),
             )
 
-        stft_mid = librosa.stft(mid, n_fft=self.n_fft, hop_length=self.hop_length)
-        stft_side = librosa.stft(side, n_fft=self.n_fft, hop_length=self.hop_length)
-        mag_m = np.abs(stft_mid)
-        mag_s = np.abs(stft_side)
-
-        # Soft azimuth Wiener-like mask keeping center-panned lead harmonics
-        mask_lead = (mag_m ** 2) / ((mag_m ** 2) + (self.suppression_alpha * mag_s) ** 2 + 1e-10)
-        lead = librosa.istft(stft_mid * mask_lead, hop_length=self.hop_length, length=len(mid)).astype(np.float32)
+        chunk_len = max(self.n_fft * 4, int(round(30.0 * sample_rate)))
+        lead = np.empty_like(mid, dtype=np.float32)
+        for start in range(0, len(mid), chunk_len):
+            end = min(len(mid), start + chunk_len)
+            m_seg = mid[start:end]
+            s_seg = side[start:end]
+            if len(m_seg) < self.n_fft:
+                lead[start:end] = m_seg
+                continue
+            stft_mid = librosa.stft(m_seg, n_fft=self.n_fft, hop_length=self.hop_length)
+            stft_side = librosa.stft(s_seg, n_fft=self.n_fft, hop_length=self.hop_length)
+            mag_m = np.abs(stft_mid)
+            mag_s = np.abs(stft_side)
+            mask_lead = (mag_m ** 2) / ((mag_m ** 2) + (self.suppression_alpha * mag_s) ** 2 + 1e-10)
+            lead[start:end] = librosa.istft(stft_mid * mask_lead, hop_length=self.hop_length, length=len(m_seg)).astype(np.float32)
         backing = (mid - lead).astype(np.float32)
 
         return LeadBackingSplit(
