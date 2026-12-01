@@ -27,6 +27,10 @@ def _compute_cqt_salience_map(audio: np.ndarray, sample_rate: int, hop_length: i
     """Compute normalized CQT magnitude (84 bins from C1=MIDI 24 to B7=MIDI 107) and frame times."""
     if audio.size < 512 or sample_rate <= 0:
         return np.zeros((84, 0), dtype=np.float32), np.zeros(0, dtype=np.float64)
+    # CQT up to MIDI 107 (3951 Hz) only needs 22050 Hz; downsampling saves ~50% RAM on 44.1 kHz tracks
+    if sample_rate > 22050:
+        audio = librosa.resample(audio, orig_sr=sample_rate, target_sr=22050).astype(np.float32)
+        sample_rate = 22050
     cqt = np.abs(
         librosa.cqt(
             y=audio,
@@ -217,7 +221,7 @@ def rank_instrumental_lead(
         return []
 
     if candidate_track is None:
-        candidate_track = BasicPitchCandidateEstimator().predict_candidates(
+        candidate_track = BasicPitchCandidateEstimator(keep_raw_posteriors=False).predict_candidates(
             mono, sample_rate, timebase, allow_research=False
         )
     if not candidate_track.candidates:

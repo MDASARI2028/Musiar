@@ -173,6 +173,9 @@ def process_analysis_job(
                 chords = []
                 voicings = []
                 strumming = None
+                # TAB mode does not need the heavy chord-feature matrices once beats/sections are extracted
+                del features
+                gc.collect()
 
                 _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="detecting_vocal_activity", progress=70)
                 if separated is not None and separated.vocals is not None:
@@ -202,7 +205,7 @@ def process_analysis_job(
                             sample_rate=vocal_sr,
                             timebase=decoded.timebase,
                         )
-                        bp_est = BasicPitchCandidateEstimator()
+                        bp_est = BasicPitchCandidateEstimator(keep_raw_posteriors=False)
                         vocal_cands = bp_est.predict_candidates(
                             branch_res.selected_audio, vocal_sr, decoded.timebase, allow_research=False
                         )
@@ -213,6 +216,7 @@ def process_analysis_job(
                             candidate_track=vocal_cands,
                             source="vocal",
                         )
+                        del branch_res.selected_audio
                     _update_job(session, job_id, status=JobStatus.TRANSCRIBING, phase="extracting_instrumental_melody", progress=85)
                     gc.collect()
                     with profiler.stage("instrumental_ranker", model="basic_pitch_cqt_dp"):

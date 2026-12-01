@@ -23,10 +23,12 @@ class BasicPitchCandidateEstimator(NoteCandidateEstimator):
         onset_threshold: float = 0.5,
         frame_threshold: float = 0.3,
         minimum_note_length_ms: float = 58.0,
+        keep_raw_posteriors: bool = True,
     ) -> None:
         self.onset_threshold = onset_threshold
         self.frame_threshold = frame_threshold
         self.minimum_note_length_ms = minimum_note_length_ms
+        self.keep_raw_posteriors = keep_raw_posteriors
         self._model = None
 
     def _get_model(self):
@@ -56,6 +58,12 @@ class BasicPitchCandidateEstimator(NoteCandidateEstimator):
                 raw_outputs={"empty_input": True},
                 metadata={"empty_input": True},
             )
+        # Basic Pitch operates at 22050 Hz internally; downsample beforehand to halve memory on long songs
+        if sample_rate > 22050:
+            import librosa  # noqa: PLC0415
+
+            mono = librosa.resample(mono, orig_sr=sample_rate, target_sr=22050).astype(np.float32)
+            sample_rate = 22050
         model = self._get_model()
 
         fd, tmp_name = tempfile.mkstemp(suffix=".wav")
@@ -92,15 +100,15 @@ class BasicPitchCandidateEstimator(NoteCandidateEstimator):
         candidates.sort(key=lambda c: (c.onset_s, c.pitch_midi))
 
         raw_shapes = {k: list(v.shape) for k, v in model_output.items() if hasattr(v, "shape")}
+        raw_out: dict = {"shapes": raw_shapes}
+        if self.keep_raw_posteriors:
+            raw_out["note"] = np.asarray(model_output.get("note"), dtype=np.float32) if "note" in model_output else None
+            raw_out["onset"] = np.asarray(model_output.get("onset"), dtype=np.float32) if "onset" in model_output else None
+            raw_out["contour"] = np.asarray(model_output.get("contour"), dtype=np.float32) if "contour" in model_output else None
         return NoteCandidateTrack(
             candidates=candidates,
             model_id=self.model_id,
-            raw_outputs={
-                "shapes": raw_shapes,
-                "note": np.asarray(model_output.get("note"), dtype=np.float32) if "note" in model_output else None,
-                "onset": np.asarray(model_output.get("onset"), dtype=np.float32) if "onset" in model_output else None,
-                "contour": np.asarray(model_output.get("contour"), dtype=np.float32) if "contour" in model_output else None,
-            },
+            raw_outputs=raw_out,
             metadata={
                 "source_revision": registry_entry.get("source_revision"),
                 "artifact_sha256": registry_entry.get("artifact_sha256"),
